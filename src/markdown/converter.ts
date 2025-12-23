@@ -5,6 +5,9 @@ import { generateId } from '../xmind/toolkit';
 import { step1_buildTree, type Step1Context } from './steps/step1-build-tree';
 import { step2_processAnchors, type Step2Context } from './steps/step2-process-anchors';
 import { step3_processLinks } from './steps/step3-process-links';
+import { step4_processCodeBlockBoundaries } from './steps/step4-process-code-block-boundaries';
+import { step5_processQuotes } from './steps/step5-process-quotes';
+import { step6_processKeyTerms } from './steps/step6-process-key-terms';
 import { step7_mergeBodyText } from './steps/step7-merge-body-text';
 
 /**
@@ -51,15 +54,15 @@ export async function convertMarkdownToXmind(
 
   // 步骤3: 全树遍历，渲染 [关联文字](#目标节点标题)
   step3_processLinks(sheet, step2Context);
-  //
-  // // 步骤4: 全树遍历，渲染 ```外框标题
-  // step4_processCodeBlockBoundaries(sheet, step1Context);
-  //
-  // // 步骤5: 全树遍历，渲染 `>` 并设置样式
-  // step5_processQuotes(sheet, step1Context);
-  //
-  // // 步骤6: 全树遍历，渲染 `【】`并设置样式
-  // step6_processKeyTerms(sheet, step1Context);
+
+  // 步骤4: 全树遍历，渲染 ```外框标题
+  step4_processCodeBlockBoundaries(sheet);
+
+  // 步骤5: 全树遍历，渲染 `>` 并设置样式
+  step5_processQuotes(sheet);
+
+  // 步骤6: 全树遍历，渲染 `【】`并设置样式
+  step6_processKeyTerms(sheet);
 
   // 步骤7: 全树遍历，合并正文和标题，中间换行，标题粗体
   step7_mergeBodyText(sheet, step1Context);

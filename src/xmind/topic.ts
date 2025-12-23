@@ -22,6 +22,8 @@ export function setTopicProperties(topic: Topic, properties: TopicProperties): v
 // 设置 attributedTitle（覆盖）
 export function setTopicAttributedTitle(topic: Topic, attributedTitle: AttributedTitle[]): void {
   topic.attributedTitle = attributedTitle;
+  // 设置 topic 的 title
+  topic.title = attributedTitle.map(item => item.text).join('');
 }
 
 // 设置 topic 的 class（严格类型）

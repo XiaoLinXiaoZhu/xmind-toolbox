@@ -6,7 +6,7 @@ import { step1_buildTree, type Step1Context } from './steps/step1-build-tree';
 import { step2_processAnchors, type Step2Context } from './steps/step2-process-anchors';
 import { step3_processLinks } from './steps/step3-process-links';
 import { step4_processCodeBlockBoundaries } from './steps/step4-process-code-block-boundaries';
-import { step5_processQuotes } from './steps/step5-process-quotes';
+import { step5_1_processSideNotes, step5_2_processSummaries } from './steps/step5-process-quotes';
 import { step6_processKeyTerms } from './steps/step6-process-key-terms';
 import { step7_mergeBodyText } from './steps/step7-merge-body-text';
 import { step8_processLatex } from './steps/step8-process-latex';
@@ -60,8 +60,11 @@ export async function convertMarkdownToXmind(
   // 步骤4: 全树遍历，渲染 ```外框标题
   step4_processCodeBlockBoundaries(sheet);
 
-  // 步骤5: 全树遍历，渲染 `>` 并设置样式
-  step5_processQuotes(sheet, step1Context);
+  // 步骤5.1: 全树遍历，渲染 `//` 旁批
+  step5_1_processSideNotes(sheet);
+
+  // 步骤5.2: 全树遍历，渲染 `>` 总结
+  step5_2_processSummaries(sheet, step1Context);
 
   // 步骤6: 全树遍历，渲染 `【】`并设置样式
   step6_processKeyTerms(sheet);

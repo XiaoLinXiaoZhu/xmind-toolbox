@@ -61,60 +61,53 @@ export function step4_processCodeBlockBoundaries(
         // 代码块结束标记
         if (codeBlockStartTopic && codeBlockStartIndex !== -1) {
           // 找到对应的开始标记，创建 boundary
-          // debug
-          // console.log(` id           |  content             |  parentId`)
-          // console.log(`${codeBlockStartTopic.id} | ${codeBlockStartTopic.title} | ${parent.id}`);
-          // console.log(`${topic.id} | ${topic.title} | ${parent.id}`);
-          // console.log(`--------------------------------`);
-          // console.log(`${JSON.stringify(children, null, 2)}`);
+          // 获取开始标记的标题（去除 ``` 前缀）
+          const boundaryTitle = codeBlockStartTopic.title?.slice(3).trim() || '';
 
+          // 在父节点上创建 boundary
+          // 计算节点在父节点 children.attached 中的索引
+          const attached = parent.children?.attached ?? [];
+          const startIndex = attached.indexOf(codeBlockStartTopic);
+          const endIndex = attached.indexOf(topic);
 
-          // 收集需要包裹的节点：从开始标记到结束标记之间的所有节点
-          // 注意：不计算以 > 开头的节点（因为它们未来会被删除）
-          const nodesToWrap: Topic[] = [];
+          if (startIndex !== -1 && endIndex !== -1) {
+            // 收集需要包裹的节点：从开始标记到结束标记之间的所有节点
+            // 注意：不计算以 > 开头的节点（因为它们未来会被删除）
+            const nodesToWrap: Topic[] = [];
 
-          for (let j = codeBlockStartIndex + 1; j < i; j++) {
-            const t = children[j];
-            if (!t) continue;
-            const tTitle = t.topic.title || '';
-            // 跳过以 > 开头的节点
-            if (!tTitle.startsWith('> ')) {
-              nodesToWrap.push(t.topic);
-            }
-          }
-
-          // 如果有需要包裹的节点，创建 boundary
-          if (nodesToWrap.length > 0) {
-            // 获取开始标记的标题（去除 ``` 前缀）
-            const boundaryTitle = codeBlockStartTopic.title?.slice(3).trim() || '';
-
-            // 在父节点上创建 boundary
-            // 计算节点在父节点 children.attached 中的索引
-            const attached = parent.children?.attached ?? [];
-            const startIndex = attached.indexOf(codeBlockStartTopic);
-            const endIndex = attached.indexOf(topic);
-
-            if (startIndex !== -1 && endIndex !== -1) {
-              // 计算需要包裹的节点范围（排除 > 开头的节点）
-              // 遍历从 startIndex+1 到 endIndex-1 的节点，找到第一个和最后一个非 > 开头的节点
-              let from = -1;
-              let to = -1;
-
-              for (let j = startIndex + 1; j < endIndex; j++) {
-                const t = attached[j];
-                if (!t) continue;
-                const tTitle = t.title || '';
-                // 跳过以 > 开头的节点
-                if (!tTitle.startsWith('> ')) {
-                  if (from === -1) {
-                    from = j; // 第一个非 > 开头的节点
-                  }
-                  to = j; // 最后一个非 > 开头的节点
-                }
+            for (let j = startIndex + 1; j < endIndex; j++) {
+              const t = attached[j];
+              if (!t) continue;
+              const tTitle = t.title || '';
+              // 跳过以 > 开头的节点
+              if (!tTitle.startsWith('> ')) {
+                nodesToWrap.push(t);
               }
+            }
+
+            // 如果有需要包裹的节点，创建 boundary
+            if (nodesToWrap.length > 0) {
+              // 计算删除节点后的索引
+              // 需要减去：开始标记（1个）
+              const deletedBeforeStart = 1; // 开始标记
+
+              // 计算第一个和最后一个节点在删除后的索引
+              const firstNode = nodesToWrap[0];
+              const lastNode = nodesToWrap[nodesToWrap.length - 1];
+              if (!firstNode || !lastNode) continue;
+
+              const firstNodeIndex = attached.indexOf(firstNode);
+              const lastNodeIndex = attached.indexOf(lastNode);
+
+              // 删除后的索引 = 原始索引 - 删除的节点数量
+              const from = firstNodeIndex - deletedBeforeStart;
+              const to = lastNodeIndex - deletedBeforeStart;
 
               // debug
+              // console.log(`firstNodeIndex: ${firstNodeIndex}, lastNodeIndex: ${lastNodeIndex}`);
+              // console.log(`deletedBeforeStart: ${deletedBeforeStart}`);
               // console.log(`from: ${from}, to: ${to}`);
+
               if (from !== -1 && to !== -1 && from <= to) {
                 createBoundaries(parent, boundaryTitle, [{ from, to }]);
               }

@@ -7,14 +7,41 @@ import { createSummaries } from '../../xmind/topic';
 import type { Step1Context } from './step1-build-tree';
 
 /**
- * 步骤5: 处理 `//` 旁批和 `>` 总结
+ * 步骤5.1: 处理 `//` 旁批
  * - 遍历所有节点，查找以 `//` 开头的节点
  * - 设置节点 class 为 `minorTopic`
  * - 从节点的 title 中移除 `//` 前缀
- * - 为上方所有相邻同级节点创建 summary
- * - 删除 `//` 节点
  */
-export function step5_processQuotes(
+export function step5_1_processSideNotes(
+  sheet: Sheet,
+): void {
+  // 获取所有节点（包括 rootTopic）
+  const content = [sheet];
+  const topics = collectTopicsWithParents(content);
+
+  for (const { topic } of topics) {
+    // 获取当前标题
+    const currentTitle = topic.title || '';
+
+    // 查找以 `//` 开头的节点
+    if (currentTitle.startsWith('//')) {
+      // 设置节点 class 为 minorTopic
+      setTopicClass(topic, 'minorTopic');
+
+      // 从标题中移除 `//` 前缀
+      const newTitle = currentTitle.slice(2).trim();
+      topic.title = newTitle;
+    }
+  }
+}
+
+/**
+ * 步骤5.2: 处理 `>` 总结
+ * - 遍历所有节点，查找以 `>` 开头的节点
+ * - 为上方所有相邻同级节点创建 summary
+ * - 删除 `>` 节点
+ */
+export function step5_2_processSummaries(
   sheet: Sheet,
   step1Context: Step1Context,
 ): void {
@@ -29,15 +56,8 @@ export function step5_processQuotes(
     // 获取当前标题
     const currentTitle = topic.title || '';
 
-    // 查找以 `//` 开头的节点
-    if (currentTitle.startsWith('//')) {
-      // 设置节点 class 为 minorTopic
-      setTopicClass(topic, 'minorTopic');
-
-      // 从标题中移除 `//` 前缀
-      const newTitle = currentTitle.slice(2).trim();
-      topic.title = newTitle;
-
+    // 查找以 `>` 开头的节点
+    if (currentTitle.startsWith('>')) {
       // 查找上方所有相邻同级节点，创建 summary
       if (parent && parent.children?.attached) {
         const attached = parent.children.attached;
@@ -49,8 +69,8 @@ export function step5_processQuotes(
           for (let i = currentIndex - 1; i >= 0; i--) {
             const sibling = attached[i];
             if (!sibling) continue;
-            // 跳过其他 `//` 节点
-            if (sibling.title && !sibling.title.startsWith('//')) {
+            // 跳过其他 `>` 节点
+            if (sibling.title && !sibling.title.startsWith('>')) {
               nodesToSummarize.push(sibling);
             }
           }

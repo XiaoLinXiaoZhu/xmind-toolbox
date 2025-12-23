@@ -101,8 +101,8 @@ async function main() {
   }
 
   // 转换 Markdown
-  const content = await convertMarkdownToXmind(markdown, wrapper.data.manifest);
-  wrapper.data.content = content;
+  // 传递完整 XmindData 结构，传递值，而非引用
+  wrapper.data = await convertMarkdownToXmind(markdown, JSON.parse(JSON.stringify(wrapper.data)) as XmindData);
 
   // 保存到临时目录
   await saveXmind(wrapper);

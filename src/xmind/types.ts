@@ -6,8 +6,11 @@ export type AttributedTitle = {
   [key: string]: string | undefined;
 };
 
+export type TopicClass = 'importantTopic' | 'minorTopic' | 'expiredTopic';
+
 export type Topic = {
   id: string;
+  class?: TopicClass;
   title?: string;
   attributedTitle?: AttributedTitle[];
   style?: {
@@ -16,6 +19,7 @@ export type Topic = {
   };
   children?: {
     attached?: Topic[];
+    summary?: Topic[]; // summary topics live under children.summary
   };
   image?: {
     src: string;
@@ -27,6 +31,8 @@ export type Topic = {
       content: string;
     };
   }>;
+  summaries?: SummaryRange[]; // links from parent to summary topics with ranges
+  boundaries?: BoundaryRange[]; // topic-level boundaries over attached children
 };
 
 export type Relationship = {
@@ -66,5 +72,17 @@ export type TopicWithParent = {
   topic: Topic;
   parent?: Topic;
 }
+
+export type SummaryRange = {
+  id: string;
+  range: string; // e.g. "(0,3)"
+  topicId: string; // the summary topic id
+};
+
+export type BoundaryRange = {
+  id: string;
+  range: string; // e.g. "(1,4)"
+  title?: string;
+};
 
 

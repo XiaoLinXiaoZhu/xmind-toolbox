@@ -1,4 +1,4 @@
-export interface Topic {
+export type Topic = {
   id: string;
   title?: string;
   children?: {
@@ -16,14 +16,14 @@ export interface Topic {
   }>;
 }
 
-export interface Relationship {
+export type Relationship = {
   id: string;
   end1Id: string;
   end2Id: string;
   title?: string;
 }
 
-export interface Sheet {
+export type Sheet = {
   id: string;
   revisionId?: string;
   class: 'sheet';
@@ -36,11 +36,11 @@ export interface Sheet {
 // XMind 2023+ content.json 顶层结构通常是数组
 export type ContentData = Sheet[];
 
-export interface Manifest {
+export type Manifest = {
   'file-entries': Record<string, {}>;
 }
 
-export interface XmindData {
+export type XmindData = {
   content: ContentData;
   manifest: Manifest;
   metadata?: any;
@@ -48,7 +48,7 @@ export interface XmindData {
   otherEntries: Map<string, Uint8Array>;
 }
 
-export interface TopicWithParent {
+export type TopicWithParent = {
   sheetIndex: number;
   topic: Topic;
   parent?: Topic;

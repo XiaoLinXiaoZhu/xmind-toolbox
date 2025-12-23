@@ -28,8 +28,8 @@ function getWorkDir(): string {
 // 规范化路径（处理相对路径和绝对路径）
 function normalizePath(path: string, baseDir: string): string {
   // 统一使用正斜杠，但保留 Windows 盘符
-  let normalized = path.replace(/\\/g, '/');
-  let base = baseDir.replace(/\\/g, '/');
+  const normalized = path.replace(/\\/g, '/');
+  const base = baseDir.replace(/\\/g, '/');
   
   // 如果是绝对路径（Windows 盘符或 Unix 根路径）
   if (/^[A-Za-z]:/.test(normalized) || normalized.startsWith('/')) {
@@ -67,7 +67,7 @@ function escapePowerShellPath(path: string): string {
   return path;
 }
 
-interface Topic {
+type Topic = {
   id?: string;
   title?: string;
   children?: {
@@ -85,13 +85,13 @@ interface Topic {
   }>;
 }
 
-interface Sheet {
+type Sheet = {
   rootTopic?: Topic;
 }
 
-interface ContentData extends Array<Sheet> {}
+type ContentData = {} & Array<Sheet>
 
-interface Manifest {
+type Manifest = {
   'file-entries': Record<string, {}>;
 }
 

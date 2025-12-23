@@ -5,7 +5,7 @@ import { collectTopicsWithParents, generateId, ensureRelationships } from './too
 
 const LINK_PATTERN = /^\[(.+?)\]\(#(.+?)\)$/;
 
-interface TitleIndexEntry {
+type TitleIndexEntry = {
   sheetIndex: number;
   topicId: string;
 }

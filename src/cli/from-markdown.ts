@@ -3,6 +3,8 @@
 import { loadXmind, saveXmind } from '../xmind/toolkit';
 import { convertMarkdownToXmind } from '../markdown/converter';
 import type { XmindData } from '../xmind/types';
+import { existsSync, mkdirSync, readdirSync, copyFileSync, rmSync } from 'fs';
+import { join } from 'path';
 
 declare const Bun: {
   argv: string[];
@@ -15,7 +17,30 @@ declare const Bun: {
 
 declare const process: {
   exit(code?: number): never;
+  cwd(): string;
 };
+
+/**
+ * 递归复制目录
+ */
+function copyDirectory(src: string, dest: string): void {
+  if (!existsSync(dest)) {
+    mkdirSync(dest, { recursive: true });
+  }
+
+  const entries = readdirSync(src, { withFileTypes: true });
+
+  for (const entry of entries) {
+    const srcPath = join(src, entry.name);
+    const destPath = join(dest, entry.name);
+
+    if (entry.isDirectory()) {
+      copyDirectory(srcPath, destPath);
+    } else {
+      copyFileSync(srcPath, destPath);
+    }
+  }
+}
 
 async function main() {
   const args = Bun.argv.slice(2);
@@ -41,15 +66,26 @@ async function main() {
 
   const markdown = await markdownFile.text();
 
-  // 加载模板或创建新的 XMind 数据
+  // 准备临时工作目录
+  const tempDir = join(process.cwd(), '.temp', 'xmind-work');
+  
+  // 清理并创建临时目录
+  if (existsSync(tempDir)) {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+  mkdirSync(tempDir, { recursive: true });
+
+  // 加载模板：复制到临时目录而不是直接使用
   let wrapper: { data: XmindData; kind: 'dir' | 'file'; path: string };
   
-  // 尝试从模板目录加载
-  const templatePath = './src/data/xmind-template';
-  const templateFile = Bun.file(`${templatePath}/content.json`);
+  const templatePath = join(process.cwd(), 'src', 'data', 'xmind-template');
+  const templateContentFile = join(templatePath, 'content.json');
   
-  if (await templateFile.exists()) {
-    wrapper = await loadXmind(templatePath);
+  if (existsSync(templateContentFile)) {
+    // 复制模板到临时目录
+    copyDirectory(templatePath, tempDir);
+    // 从临时目录加载（这样不会修改原始模板）
+    wrapper = await loadXmind(tempDir);
   } else {
     // 创建新的 XMind 数据
     wrapper = {
@@ -59,8 +95,8 @@ async function main() {
         metadata: undefined,
         otherEntries: new Map(),
       },
-      kind: outputPath.endsWith('.xmind') ? 'file' : 'dir',
-      path: outputPath,
+      kind: 'dir',
+      path: tempDir,
     };
   }
 
@@ -68,9 +104,32 @@ async function main() {
   const content = await convertMarkdownToXmind(markdown, wrapper.data.manifest);
   wrapper.data.content = content;
 
-  // 保存
+  // 保存到临时目录
   await saveXmind(wrapper);
-  console.log(`已成功将 Markdown 转换为 XMind: ${outputPath}`);
+
+  // 根据输出路径决定最终保存方式
+  const isXmindFile = outputPath.toLowerCase().endsWith('.xmind');
+  
+  if (isXmindFile) {
+    // 输出为 .xmind 文件：从临时目录重新加载并打包
+    const finalWrapper = await loadXmind(tempDir);
+    finalWrapper.kind = 'file';
+    finalWrapper.path = outputPath;
+    await saveXmind(finalWrapper);
+    console.log(`已成功将 Markdown 转换为 XMind 文件: ${outputPath}`);
+  } else {
+    // 输出为目录：复制临时目录内容到输出目录
+    if (existsSync(outputPath)) {
+      rmSync(outputPath, { recursive: true, force: true });
+    }
+    copyDirectory(tempDir, outputPath);
+    console.log(`已成功将 Markdown 转换为 XMind 目录: ${outputPath}`);
+  }
+
+  // 清理临时目录
+  if (existsSync(tempDir)) {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
 }
 
 main().catch((err) => {

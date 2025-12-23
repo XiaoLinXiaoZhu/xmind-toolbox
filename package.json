@@ -8,7 +8,8 @@
     "format": "prettier --write .",
     "convert:latex": "bun run src/cli/convert-latex.ts",
     "build:links": "bun run src/cli/build-links.ts",
-    "convert:attributed-title": "bun run src/cli/convert-attributed-title.ts"
+    "convert:attributed-title": "bun run src/cli/convert-attributed-title.ts",
+    "from:markdown": "bun run src/cli/from-markdown.ts"
   },
   "type": "module",
   "dependencies": {

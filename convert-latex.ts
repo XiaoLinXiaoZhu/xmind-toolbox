@@ -1,7 +1,7 @@
 // 类型声明
 declare const Bun: {
   file(path: string): { 
-    json(): Promise<any>;
+    json(): Promise<unknown>;
     exists(): Promise<boolean>;
   };
   write(path: string, data: string): Promise<number>;
@@ -15,9 +15,15 @@ declare const process: {
 
 // 获取工作目录（从参数或使用当前目录）
 function getWorkDir(): string {
-  const args = typeof Bun !== 'undefined' && (Bun as any).argv 
-    ? (Bun as any).argv.slice(2)
-    : (typeof process !== 'undefined' && process.argv ? process.argv.slice(2) : []);
+  const bunArgs = (typeof Bun !== 'undefined' && Array.isArray((Bun as unknown as { argv?: unknown }).argv))
+    ? ((Bun as unknown as { argv?: string[] }).argv ?? []).slice(2)
+    : undefined;
+
+  const nodeArgs = typeof process !== 'undefined' && Array.isArray(process.argv)
+    ? process.argv.slice(2)
+    : undefined;
+
+  const args = bunArgs ?? nodeArgs ?? [];
   
   if (args.length > 0) {
     return args[0];
@@ -92,7 +98,7 @@ type Sheet = {
 type ContentData = {} & Array<Sheet>
 
 type Manifest = {
-  'file-entries': Record<string, {}>;
+  'file-entries': Record<string, object>;
 }
 
 // 应用额外规则处理 LaTeX 文本
@@ -135,24 +141,6 @@ async function generateResourceName(latexContent: string): Promise<string> {
 // 检查文本是否包含 LaTeX 公式
 function hasLatexFormula(text: string): boolean {
   return /\$[^$]+\$/.test(text);
-}
-
-// 提取 LaTeX 公式内容
-function extractLatexContent(text: string): string {
-  const matches = text.match(/\$([^$]+)\$/g);
-  if (!matches) return '';
-  
-  // 提取所有公式并合并
-  return matches.map(m => m.replace(/\$/g, '')).join(' ');
-}
-
-// 生成 UUID 格式的 ID
-function generateId(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
 }
 
 // 递归处理节点
@@ -273,8 +261,8 @@ async function main() {
     } else {
       console.log('未找到包含 LaTeX 公式的节点');
     }
-  } catch (error: any) {
-    console.error('错误:', error.message || error);
+  } catch (error: unknown) {
+    console.error('错误:', (error as Error)?.message || error);
     if (typeof process !== 'undefined' && process.exit) {
       process.exit(1);
     }

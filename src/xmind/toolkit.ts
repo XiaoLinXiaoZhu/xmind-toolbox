@@ -1,18 +1,7 @@
 // XMind 读写与通用工具函数
 
 import AdmZip from 'adm-zip';
-import { XmindData, ContentData, Manifest, Topic, TopicWithParent, Sheet } from './types';
-
-// Bun 类型声明（最小化，避免强依赖）
-declare const Bun: {
-  file(path: string): {
-    json(): Promise<any>;
-    text(): Promise<string>;
-    arrayBuffer(): Promise<ArrayBuffer>;
-    exists(): Promise<boolean>;
-  };
-  write(path: string, data: string | Uint8Array): Promise<number>;
-};
+import type { XmindData, ContentData, Manifest, Topic, TopicWithParent, Sheet, Relationship } from './types';
 
 // 生成 UUID（简化版）
 export function generateId(): string {
@@ -78,7 +67,7 @@ export async function loadFromXmindFile(xmindPath: string): Promise<XmindData> {
 
   let content: ContentData | undefined;
   let manifest: Manifest | undefined;
-  let metadata: any | undefined;
+  let metadata: unknown | undefined;
   const otherEntries = new Map<string, Uint8Array>();
 
   for (const entry of zip.getEntries()) {

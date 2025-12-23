@@ -62,11 +62,11 @@ export function step4_processCodeBlockBoundaries(
         if (codeBlockStartTopic && codeBlockStartIndex !== -1) {
           // 找到对应的开始标记，创建 boundary
           // debug
-          console.log(` id           |  content             |  parentId`)
-          console.log(`${codeBlockStartTopic.id} | ${codeBlockStartTopic.title} | ${parent.id}`);
-          console.log(`${topic.id} | ${topic.title} | ${parent.id}`);
-          console.log(`--------------------------------`);
-          console.log(`${JSON.stringify(children, null, 2)}`);
+          // console.log(` id           |  content             |  parentId`)
+          // console.log(`${codeBlockStartTopic.id} | ${codeBlockStartTopic.title} | ${parent.id}`);
+          // console.log(`${topic.id} | ${topic.title} | ${parent.id}`);
+          // console.log(`--------------------------------`);
+          // console.log(`${JSON.stringify(children, null, 2)}`);
 
 
           // 收集需要包裹的节点：从开始标记到结束标记之间的所有节点
@@ -114,7 +114,7 @@ export function step4_processCodeBlockBoundaries(
               }
 
               // debug
-              console.log(`from: ${from}, to: ${to}`);
+              // console.log(`from: ${from}, to: ${to}`);
               if (from !== -1 && to !== -1 && from <= to) {
                 createBoundaries(parent, boundaryTitle, [{ from, to }]);
               }

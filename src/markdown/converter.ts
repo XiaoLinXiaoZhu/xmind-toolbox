@@ -9,6 +9,8 @@ import { step4_processCodeBlockBoundaries } from './steps/step4-process-code-blo
 import { step5_processQuotes } from './steps/step5-process-quotes';
 import { step6_processKeyTerms } from './steps/step6-process-key-terms';
 import { step7_mergeBodyText } from './steps/step7-merge-body-text';
+import { step8_processLatex } from './steps/step8-process-latex';
+import { step9_processBold } from './steps/step9-process-bold';
 
 /**
  * 将 Markdown 转换为 XMind ContentData
@@ -59,19 +61,19 @@ export async function convertMarkdownToXmind(
   step4_processCodeBlockBoundaries(sheet);
 
   // 步骤5: 全树遍历，渲染 `>` 并设置样式
-  step5_processQuotes(sheet);
+  step5_processQuotes(sheet, step1Context);
 
   // 步骤6: 全树遍历，渲染 `【】`并设置样式
   step6_processKeyTerms(sheet);
 
   // 步骤7: 全树遍历，合并正文和标题，中间换行，标题粗体
   step7_mergeBodyText(sheet, step1Context);
-  //
-  // // 步骤8: 全树遍历，渲染 `$……$`（注意保留换行）
-  // await step8_processLatex(sheet, step1Context, manifest);
-  //
-  // // 步骤9: 全树遍历，渲染 `** **` 并设置样式
-  // step9_processBold(sheet, step1Context);
+
+  // 步骤8: 全树遍历，渲染 `$……$`（注意保留换行）
+  await step8_processLatex(sheet, xmindData.manifest);
+
+  // 步骤9: 全树遍历，渲染 `** **` 并设置样式
+  step9_processBold(sheet);
 
   return xmindData;
 }

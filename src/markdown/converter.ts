@@ -3,6 +3,8 @@
 import type { Sheet, XmindData } from '../xmind/types';
 import { generateId } from '../xmind/toolkit';
 import { step1_buildTree, type Step1Context } from './steps/step1-build-tree';
+import { step2_processAnchors, type Step2Context } from './steps/step2-process-anchors';
+import { step3_processLinks } from './steps/step3-process-links';
 import { step7_mergeBodyText } from './steps/step7-merge-body-text';
 
 /**
@@ -39,12 +41,16 @@ export async function convertMarkdownToXmind(
   // 步骤1: 逐行扫描，创建树状层级结构（保留原始文本）
   step1_buildTree(markdown, sheet, step1Context);
 
-  // TODO: 步骤2-6 待实现
-  // // 步骤2: 全树遍历，渲染 {#anchor}
-  // step2_processAnchors(sheet, step1Context);
-  //
-  // // 步骤3: 全树遍历，渲染 [关联文字](#目标节点标题)
-  // step3_processLinks(sheet, step1Context);
+  // 创建步骤2的上下文
+  const step2Context: Step2Context = {
+    anchorMap: new Map(),
+  };
+
+  // 步骤2: 全树遍历，渲染 {#anchor}
+  step2_processAnchors(sheet, step2Context);
+
+  // 步骤3: 全树遍历，渲染 [关联文字](#目标节点标题)
+  step3_processLinks(sheet, step2Context);
   //
   // // 步骤4: 全树遍历，渲染 ```外框标题
   // step4_processCodeBlockBoundaries(sheet, step1Context);

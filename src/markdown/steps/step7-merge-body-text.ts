@@ -62,8 +62,8 @@ export function step7_mergeBodyText(
       // 有正文：标题（加粗）+ 换行 + 正文
       topic.title = `${boldTitle}\n${bodyText}`;
     } else {
-      // 没有正文：只保留标题（加粗）
-      topic.title = boldTitle;
+      // 没有正文：只保留标题（不加粗，因为不需要和正文区分）
+      topic.title = currentTitle;
     }
   }
 }

@@ -7,7 +7,7 @@
             "id": "a81aaf27-912e-45dd-ae58-e1afe91a4a62",
             "class": "topic",
             "title": "中心主题",
-            "titleUnedited": true,
+            "titleUnedited": false,
             "structureClass": "org.xmind.ui.map.clockwise",
             "children": {
                 "attached": []

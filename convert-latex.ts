@@ -15,19 +15,28 @@ declare const process: {
 
 // 获取工作目录（从参数或使用当前目录）
 function getWorkDir(): string {
-  const bunArgs = (typeof Bun !== 'undefined' && Array.isArray((Bun as unknown as { argv?: unknown }).argv))
-    ? ((Bun as unknown as { argv?: string[] }).argv ?? []).slice(2)
-    : undefined;
-
-  const nodeArgs = typeof process !== 'undefined' && Array.isArray(process.argv)
-    ? process.argv.slice(2)
-    : undefined;
-
-  const args = bunArgs ?? nodeArgs ?? [];
-  
-  if (args.length > 0) {
-    return args[0];
+  let bunArgs: string[] | undefined;
+  if (typeof Bun !== 'undefined') {
+    const bunAny = Bun as unknown as { argv?: unknown };
+    if (Array.isArray(bunAny.argv)) {
+      bunArgs = (bunAny.argv as string[]).slice(2);
+    }
   }
+
+  let nodeArgs: string[] | undefined;
+  if (typeof process !== 'undefined' && Array.isArray((process as unknown as { argv?: unknown }).argv)) {
+    nodeArgs = ((process as unknown as { argv: string[] }).argv).slice(2);
+  }
+
+  const args = (bunArgs ?? nodeArgs ?? []) as string[];
+
+  if (args.length > 0) {
+    const first = args[0];
+    if (typeof first === 'string') {
+      return first;
+    }
+  }
+
   return '.';
 }
 
@@ -216,8 +225,8 @@ async function main() {
       throw new Error(`文件不存在: ${manifestPath}`);
     }
     
-    const contentData: ContentData = await contentFile.json();
-    const manifest: Manifest = await manifestFile.json();
+    const contentData = (await contentFile.json()) as ContentData;
+    const manifest = (await manifestFile.json()) as Manifest;
     
     let hasChanges = false;
     

@@ -44,16 +44,34 @@ function copyDirectory(src: string, dest: string): void {
 
 async function main() {
   const args = Bun.argv.slice(2);
-  if (args.length < 2) {
-    console.error('用法: bun run src/cli/from-markdown.ts <markdown文件> <输出xmind文件或目录>');
-    process.exit(1);
+  
+  // 解析命令行参数
+  let markdownPath: string | undefined;
+  let outputPath: string | undefined;
+  let templatePath: string | undefined;
+  
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    
+    if (arg === '-t' || arg === '--template') {
+      // 下一个参数是模板路径
+      templatePath = args[i + 1];
+      i++; // 跳过下一个参数
+    } else if (!markdownPath) {
+      markdownPath = arg;
+    } else if (!outputPath) {
+      outputPath = arg;
+    }
   }
-
-  const markdownPath = args[0];
-  const outputPath = args[1];
-
+  
   if (!markdownPath || !outputPath) {
-    console.error('请提供 Markdown 文件路径和输出路径');
+    console.error('用法: bun run src/cli/from-markdown.ts [选项] <markdown文件> <输出xmind文件或目录>');
+    console.error('选项:');
+    console.error('  -t, --template <路径>  指定模板文件夹或 .xmind 文件');
+    console.error('示例:');
+    console.error('  bun run src/cli/from-markdown.ts input.md output.xmind');
+    console.error('  bun run src/cli/from-markdown.ts -t template.xmind input.md output.xmind');
+    console.error('  bun run src/cli/from-markdown.ts -t /path/to/template input.md output.xmind');
     process.exit(1);
   }
 
@@ -78,12 +96,21 @@ async function main() {
   // 加载模板：复制到临时目录而不是直接使用
   let wrapper: { data: XmindData; kind: 'dir' | 'file'; path: string };
   
-  const templatePath = join(process.cwd(), 'src', 'data', 'xmind-template');
-  const templateContentFile = join(templatePath, 'content.json');
+  // 使用用户指定的模板路径，或使用默认模板
+  const effectiveTemplatePath = templatePath
+    ? join(process.cwd(), templatePath)
+    : join(process.cwd(), 'src', 'data', 'xmind-template');
+  const templateContentFile = join(effectiveTemplatePath, 'content.json');
   
-  if (existsSync(templateContentFile)) {
-    // 复制模板到临时目录
-    copyDirectory(templatePath, tempDir);
+  // 检查模板是否存在（支持 .xmind 文件和模板目录）
+  const isTemplateXmindFile = templatePath?.toLowerCase().endsWith('.xmind');
+  
+  if (isTemplateXmindFile && existsSync(effectiveTemplatePath)) {
+    // 用户指定了 .xmind 文件：解压到临时目录
+    wrapper = await loadXmind(effectiveTemplatePath);
+  } else if (existsSync(templateContentFile)) {
+    // 使用默认或指定的模板目录
+    copyDirectory(effectiveTemplatePath, tempDir);
     // 从临时目录加载（这样不会修改原始模板）
     wrapper = await loadXmind(tempDir);
   } else {
